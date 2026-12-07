@@ -1,0 +1,34 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Dart/Flutter
+.dart_tool/
+build/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+pubspec.lock
+
+# Serverpod generated/runtime
+.serverpod/
+**/generated/
+**/migrations/*.sql
+!**/migrations/**/migration.sql
+*.log
+
+# Local DB / storage
+.postgres/
+*.sqlite
+*.db
+
+# Coverage
+coverage/
