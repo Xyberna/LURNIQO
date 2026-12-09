@@ -136,6 +136,7 @@ limit; create a short symlink (for example `/tmp/opencode/pgsock`) when using
 
 ## 9. `.env.example`
 
-No `.env` file is used by the server at runtime; Serverpod reads
-`config/*.yaml`. If a `.env.example` is added later it must contain only variable
-names and safe placeholders.
+The repository includes [`.env.example`](../../.env.example) containing variable
+names and safe placeholders only. It is documentation, not runtime
+configuration: Serverpod reads `config/*.yaml`, and Flutter reads build-time
+`--dart-define` values. Never put real credentials in `.env.example`.

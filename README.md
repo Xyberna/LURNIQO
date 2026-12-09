@@ -210,6 +210,7 @@ inventory.
 - `docs/operations/ADS_SETUP.md` — advertising deferral and future checklist.
 - `docs/testing/TEST_STRATEGY.md` — test layers, inventory and commands.
 - `docs/decisions/` — architecture decision records.
+- `.env.example` — placeholder environment variable names (not loaded automatically).
 - `LICENSE.md` — proposed proprietary licence template; complete the legal owner details before distribution.
 - `OPENCODE_PROMPT.md` — staged engineering instructions for OpenCode.
 
