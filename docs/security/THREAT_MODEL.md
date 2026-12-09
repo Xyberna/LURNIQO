@@ -118,6 +118,7 @@ client ──HTTPS/tailnet──▶ Tailscale Serve ──loopback──▶ Serv
 | No rate limiting / abuse controls | High before exposure | Add proxy or Serverpod rate limits |
 | No revocation/introspection yet | Medium | Short token lifetime; wire introspection when credentials exist |
 | In-memory token on client; no secure persistence | Medium | Implement platform secure storage with login flow |
+| **Web token storage XSS risk (localStorage / JS-readable storage)** | High for web auth | **Web login remains disabled** until a secure XyberIdentity web design is approved. Current app token store is in-memory only; never add `localStorage`/`sessionStorage` token persistence. Prefer httpOnly secure cookies or an equivalent server-mediated flow after threat review. |
 | No private file pipeline or malware scanning | High before uploads | Do not accept content files until built |
 | Scaffold secrets | High | Rotate and move to a secret manager |
 | Single host, no HA | Medium | Accept for initial deployment; document restore |

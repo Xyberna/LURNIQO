@@ -115,6 +115,12 @@ Consequences:
 - A Flutter **web** app cannot complete a standard PKCE code exchange directly
   from the browser unless the provider adds CORS support.
 - A native/mobile PKCE flow is the viable first login path.
+- **Web login is intentionally disabled/pending** until a secure XyberIdentity
+  web authentication design is established and approved.
+- **Security constraint:** never store LURNIQO access/refresh tokens in
+  browser JS-readable storage (`localStorage`/`sessionStorage`). Any future web
+  auth must use an approved secure design (e.g. server-mediated flow + httpOnly
+  secure cookies) with CSRF/state/PKCE protections and threat review.
 - If web login is required, decide between:
   1. provider-side CORS allow-list for the registered web origin; or
   2. a server-side code exchange endpoint (confidential client) with a documented
