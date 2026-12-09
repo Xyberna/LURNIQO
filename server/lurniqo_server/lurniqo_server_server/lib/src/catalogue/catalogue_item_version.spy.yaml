@@ -1,0 +1,32 @@
+### Immutable snapshot of a catalogue item at a given content version.
+###
+### A new row is written for every create or content edit. Review decisions are
+### recorded in the audit trail rather than by mutating historical snapshots.
+class: CatalogueItemVersion
+table: catalogue_item_versions
+fields:
+  id: UuidValue, defaultModel=random_v7
+  itemId: UuidValue, relation(parent=catalogue_items, onDelete=Cascade)
+  version: int
+  title: String
+  summary: String
+  description: String
+  board: String
+  qualification: String
+  classLevel: int
+  stream: String?
+  subject: String
+  academicYear: String?
+  syllabusVersion: String?
+  chapter: String?
+  topic: String?
+  resourceType: String
+  language: String
+  pricePaise: int
+  currency: String
+  createdBy: UuidValue?
+  createdAt: DateTime
+indexes:
+  catalogue_item_versions_item_version_unique:
+    fields: itemId, version
+    unique: true

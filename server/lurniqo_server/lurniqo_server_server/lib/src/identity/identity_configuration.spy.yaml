@@ -1,0 +1,18 @@
+### Public identity-provider configuration for client login flows.
+###
+### Contains only values suitable for a public client: issuer, endpoints, the
+### registered client id and supported scopes. Never contains a client secret.
+class: IdentityConfiguration
+fields:
+  ### False until an operator registers this deployment as a XyberIdentity
+  ### client and sets XYBER_IDENTITY_CLIENT_ID.
+  configured: bool
+  issuer: String?
+  clientId: String?
+  authorizationEndpoint: String?
+  tokenEndpoint: String?
+  userinfoEndpoint: String?
+  scopes: List<String>
+  pkceMethods: List<String>
+  ### True when the provider metadata could be fetched at request time.
+  providerReachable: bool

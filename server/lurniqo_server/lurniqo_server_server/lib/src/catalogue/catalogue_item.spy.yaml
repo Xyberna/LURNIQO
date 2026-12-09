@@ -1,0 +1,56 @@
+### An educational catalogue resource owned by a seller, contributor or the
+### platform.
+###
+### This is the educational record, not the commercial product. Prices are
+### stored here only as the seller's asking price in integer paise; commercial
+### products, bundles and commissions are modelled separately in Stage 5.
+class: CatalogueItem
+table: catalogue_items
+fields:
+  id: UuidValue, defaultModel=random_v7
+  ### Local owner. Null means the platform owns the record.
+  ownerUserId: UuidValue?, relation(parent=app_users, onDelete=SetNull)
+  title: String
+  summary: String
+  description: String
+  ### One of the boards in the versioned catalogue rules.
+  board: String
+  ### primary, middle, secondary or senior_secondary.
+  qualification: String
+  ### Class level 1-12.
+  classLevel: int
+  ### Required for classes 11-12; null otherwise.
+  stream: String?
+  subject: String
+  academicYear: String?
+  syllabusVersion: String?
+  chapter: String?
+  topic: String?
+  resourceType: String
+  language: String
+  ### draft, submitted, changes_requested, rejected, published or unpublished.
+  status: String
+  ### Seller asking price in integer paise. Never a floating point value.
+  pricePaise: int
+  currency: String
+  ### Incremented on every content edit.
+  version: int
+  submittedAt: DateTime?
+  publishedAt: DateTime?
+  ### Latest reviewer note, when a review decision included a reason.
+  reviewNote: String?
+  reviewedAt: DateTime?
+  reviewedBy: UuidValue?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  catalogue_items_status:
+    fields: status
+  catalogue_items_owner:
+    fields: ownerUserId
+  catalogue_items_board_class:
+    fields: board, classLevel
+  catalogue_items_subject:
+    fields: subject
+  catalogue_items_published_at:
+    fields: publishedAt

@@ -1,0 +1,58 @@
+# Production configuration for the self-hosted LURNIQO backend.
+#
+# Topology: the Serverpod API listens on loopback port 8006 on the XYBERNA
+# server. Tailscale Serve terminates TLS and proxies the tailnet hostname to
+# http://127.0.0.1:8006. No managed database, object-storage or server provider
+# is used.
+#
+# Replace the publicHost with the verified tailnet/MagicDNS hostname before
+# deployment. PostgreSQL 16+ must be provisioned as a local service; the
+# embedded development database is not a production database.
+
+apiServer:
+  port: 8006
+  publicHost: xyberna-old-server-pc.tail787f56.ts.net
+  publicPort: 443
+  publicScheme: https
+
+insightsServer:
+  port: 8081
+  publicHost: localhost
+  publicPort: 8081
+  publicScheme: http
+
+database:
+  host: localhost
+  port: 5432
+  name: lurniqo
+  user: lurniqo_server
+  requireSsl: false
+  maxConnectionCount: 20
+
+# The service applies pending migrations at startup so a single-host tailnet
+# deployment needs no separate migration job. Set this to false if migrations
+# are applied by an operator before the service is restarted.
+applyMigrations: true
+applyRepairMigration: false
+
+maxRequestSize: 1048576
+
+# This host currently crashes inside relic_native's bind path (SIGILL). Use the
+# pure Dart IO adapter until that native library is verified on this CPU.
+httpAdapter: io
+
+sessionLogs:
+  persistentEnabled: true
+  consoleEnabled: false
+  consoleLogFormat: json
+
+futureCall:
+  enabled: true
+  executionEnabled: true
+  concurrencyLimit: 1
+  scanInterval: 5000
+
+# Only the deployed web origin may make browser requests. Add the exact
+# Tailscale Serve origin once the web app is served.
+allowedOrigins:
+  - https://xyberna-old-server-pc.tail787f56.ts.net

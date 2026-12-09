@@ -1,0 +1,16 @@
+### Assignment of a role to an application profile.
+class: AppUserRole
+table: app_user_roles
+fields:
+  id: UuidValue, defaultModel=random_v7
+  userId: UuidValue, relation(parent=app_users, onDelete=Cascade)
+  roleId: UuidValue, relation(parent=app_roles, onDelete=Restrict)
+  grantedAt: DateTime
+  ### Application user id of the administrator who granted the role.
+  grantedBy: UuidValue?
+indexes:
+  app_user_roles_user_role_unique:
+    fields: userId, roleId
+    unique: true
+  app_user_roles_user:
+    fields: userId

@@ -1,0 +1,26 @@
+### A LURNIQO application profile linked to a stable XyberIdentity subject.
+###
+### LURNIQO never stores passwords or credential hashes. The identity-provider
+### subject is the only link to the external identity record.
+class: AppUser
+table: app_users
+fields:
+  id: UuidValue, defaultModel=random_v7
+  ### Stable `sub` claim issued by XyberIdentity. Unique per provider.
+  xyberSubject: String
+  ### Verified email claim, if the provider supplied one.
+  email: String?
+  emailVerified: bool
+  ### Display name from the provider profile; editable locally later.
+  displayName: String?
+  ### Lifecycle: active, disabled or pending_deletion.
+  status: String
+  createdAt: DateTime
+  updatedAt: DateTime
+  lastSeenAt: DateTime?
+indexes:
+  app_users_xyber_subject_unique:
+    fields: xyberSubject
+    unique: true
+  app_users_status:
+    fields: status

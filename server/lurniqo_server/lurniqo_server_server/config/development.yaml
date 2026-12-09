@@ -1,0 +1,56 @@
+# Local development configuration for the self-hosted LURNIQO backend.
+#
+# The API is intentionally bound to loopback port 8006. Tailscale Serve (or an
+# equivalent local proxy) is the only supported way to expose it outside the
+# host. Never expose the embedded development database port.
+
+apiServer:
+  port: 8006
+  publicHost: localhost
+  publicPort: 8006
+  publicScheme: http
+
+# Serverpod Insights is optional in development. It stays on loopback.
+insightsServer:
+  port: 8081
+  publicHost: localhost
+  publicPort: 8081
+  publicScheme: http
+
+# Serverpod 4 downloads and runs an embedded PostgreSQL for development.
+# Production must use a separately managed PostgreSQL 16+ instance.
+database:
+  host: localhost
+  port: 8090
+  name: lurniqo_server
+  user: postgres
+  dataPath: .serverpod/development/pgdata
+  maxConnectionCount: 10
+
+# Apply pending migrations when the development server starts.
+applyMigrations: true
+applyRepairMigration: false
+
+maxRequestSize: 1048576 # 1 MiB; binary uploads use a separate upload path
+
+# This host currently crashes inside relic_native's bind path (SIGILL). Use the
+# pure Dart IO adapter until that native library is verified on this CPU.
+httpAdapter: io
+
+sessionLogs:
+  persistentEnabled: true
+  consoleEnabled: true
+  consoleLogFormat: text
+
+futureCall:
+  enabled: true
+  executionEnabled: true
+  concurrencyLimit: 1
+  scanInterval: 5000
+
+# Flutter web development server. The API is cross-origin from the web app,
+# so only this explicit local origin is allowed. Production origins must be
+# listed explicitly in production.yaml.
+allowedOrigins:
+  - http://localhost:8007
+  - http://127.0.0.1:8007

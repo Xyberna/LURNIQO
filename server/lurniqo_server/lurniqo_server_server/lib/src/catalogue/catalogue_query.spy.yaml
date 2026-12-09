@@ -1,0 +1,18 @@
+### Public catalogue filter and pagination parameters.
+###
+### Unknown or empty values are ignored. `limit` is clamped by the server and
+### can never be used to request an unbounded page.
+class: CatalogueQuery
+fields:
+  search: String?
+  board: String?
+  qualification: String?
+  classLevel: int?
+  stream: String?
+  subject: String?
+  resourceType: String?
+  language: String?
+  ### recent, title, price_asc or price_desc.
+  sort: String?
+  limit: int?
+  offset: int?

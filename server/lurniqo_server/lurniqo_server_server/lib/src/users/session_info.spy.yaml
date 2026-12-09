@@ -1,0 +1,16 @@
+### The authenticated caller's local LURNIQO profile and effective access.
+###
+### Returned only to the authenticated user. Permissions are the server-side
+### effective set for this session; clients may use them for UI gating but must
+### never be trusted to enforce them.
+class: LurniqoSessionInfo
+fields:
+  userId: String
+  displayName: String?
+  email: String?
+  emailVerified: bool
+  status: String
+  roles: List<String>
+  permissions: List<String>
+  identityConfigured: bool
+  tokenExpiresAt: DateTime?

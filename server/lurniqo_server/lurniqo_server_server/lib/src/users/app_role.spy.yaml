@@ -1,0 +1,14 @@
+### A LURNIQO role. Roles are granted only by trusted server-side workflows.
+class: AppRole
+table: app_roles
+fields:
+  id: UuidValue, defaultModel=random_v7
+  ### Stable machine code, for example student or admin.
+  code: String
+  name: String
+  description: String
+  createdAt: DateTime
+indexes:
+  app_roles_code_unique:
+    fields: code
+    unique: true

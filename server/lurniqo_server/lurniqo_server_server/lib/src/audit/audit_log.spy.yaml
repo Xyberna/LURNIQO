@@ -1,0 +1,21 @@
+### Append-only audit record for privileged and security-relevant actions.
+class: AuditLog
+table: audit_logs
+fields:
+  id: UuidValue, defaultModel=random_v7
+  ### Null for system actions.
+  actorUserId: UuidValue?
+  ### Stable action code, for example identity.profile.create.
+  action: String
+  targetType: String?
+  targetId: String?
+  ### JSON-encoded metadata. Never include tokens or passwords.
+  metadata: String?
+  createdAt: DateTime
+indexes:
+  audit_logs_created_at:
+    fields: createdAt
+  audit_logs_actor:
+    fields: actorUserId
+  audit_logs_action:
+    fields: action

@@ -5,7 +5,12 @@ An educational marketplace and learning ecosystem by **XYBERNA**.
 
 LURNIQO is being engineered as a cross-platform education product for students, parents/guardians, teachers, independent educators and educational content creators. It brings educational resources, creator publishing, commerce and assessment tools into one secure platform.
 
-> **Project status:** Architecture and implementation brief. This repository documentation does not imply that any feature, integration, deployment, security review or production approval is already complete. Update the status table as work is implemented and verified.
+> **Project status:** Foundation and catalogue metadata are implemented and
+> tested. Identity login is blocked pending XyberIdentity client registration;
+> marketplace, payments, learning, private file delivery and production
+> deployment are not implemented. This documentation does not imply that any
+> feature, integration, deployment, security review or production approval is
+> complete. Update the status table as work is implemented and verified.
 
 ## Product goals
 
@@ -23,13 +28,16 @@ The product is intended to use **Dart and Flutter across the application stack**
 | Layer | Preferred technology | Responsibility |
 |---|---|---|
 | Android, iOS, web, optional desktop | Flutter / Dart | Shared application UI and client logic |
-| Backend | Serverpod (Dart) | Typed API, business services and server-side authorization |
+| Backend | Serverpod 4.2.0 (Dart) | Typed API, business services and server-side authorization |
 | Database | PostgreSQL | Transactional and relational data |
-| File storage | Private S3-compatible object storage | Resource originals, previews and generated files |
-| Cache / jobs | Add only when justified; Redis or a managed queue where appropriate | Caching and asynchronous work |
+| File storage | Serverpod `DatabaseCloudStorage` for now; a self-hosted object store only if measured need is documented | Resource originals, previews and generated files |
+| Cache / jobs | Serverpod future calls; add a self-hosted cache/queue only when justified | Caching and asynchronous work |
 | API contract | Serverpod-generated client and typed models | Shared, versioned client/server contract |
-| Tests | `flutter_test`, Dart `test`, integration tests | Unit, integration and end-to-end verification |
+| Tests | `flutter_test`, Dart `test`, Serverpod integration tests | Unit, integration and end-to-end verification |
 | CI | GitHub Actions or equivalent | Formatting, analysis, tests and build checks |
+
+Hosted identity, storage, payment and advertising providers are not used. See
+`docs/decisions/` for the recorded decisions and their consequences.
 
 ### Architecture note: Flutter Web and SEO
 
@@ -96,34 +104,40 @@ A **resource** is educational content. A **product** is a commercial offer. Keep
 
 ## Local development
 
-Prerequisites (install supported stable versions and record the exact versions used by the project):
+Verified toolchain on the current development host: Dart 3.12.2, Flutter 3.44.6,
+Serverpod CLI 4.2.0. PostgreSQL is the embedded Serverpod development instance;
+production requires a separately provisioned PostgreSQL 16+ service.
 
-- Flutter SDK and Dart SDK compatible with the selected Flutter release.
-- PostgreSQL.
-- Docker/Compose if used by the local development setup.
-- Serverpod CLI compatible with the backend dependency version.
-- Git.
-
-Typical Flutter checks:
+Server (from `server/lurniqo_server/lurniqo_server_server`):
 
 ```bash
-flutter --version
-flutter pub get
-dart format --output=none --set-exit-if-changed .
-flutter analyze
-flutter test
-```
+export PATH="$PATH:$HOME/.local/state/Dart/install/bin"
+SERVERPOD_BIND_ADDRESS=127.0.0.1 dart run bin/main.dart --mode development
 
-Typical Serverpod/Dart checks (adjust to the actual generated project and pinned CLI):
-
-```bash
-dart pub get
-dart format --output=none --set-exit-if-changed .
 dart analyze
+dart format --output=none --set-exit-if-changed .
 dart test
 ```
 
-Database startup, migration and server commands must be documented from the actual generated Serverpod project. Do not invent commands or claim they work without running them. Add a `.env.example` containing variable names and safe example placeholders only; never commit real credentials.
+Flutter (from `apps/lurniqo_flutter`):
+
+```bash
+flutter pub get
+flutter analyze
+dart format --output=none --set-exit-if-changed lib test
+flutter test
+flutter build web --release \
+  --dart-define=LURNIQO_API_URL=http://127.0.0.1:8006/
+```
+
+The API binds to `127.0.0.1:8006`. Public development is not supported; expose it
+only through Tailscale Serve. See
+[docs/operations/DEPLOYMENT.md](docs/operations/DEPLOYMENT.md) and
+[docs/operations/ENVIRONMENT.md](docs/operations/ENVIRONMENT.md) for the exact
+configuration. Do not invent commands or claim they work without running them.
+Secrets belong in the git-ignored `config/passwords.yaml` or a secret manager,
+never in source. The scaffold values in `config/passwords.yaml` must be rotated
+before any real deployment.
 
 ## Configuration
 
@@ -162,23 +176,42 @@ Keep this table truthful and update it only with evidence from the repository an
 
 | Area | Status |
 |---|---|
-| Requirements and architecture | Specified; validate against stakeholder decisions |
-| Flutter client | Not verified |
-| Dart backend | Not verified |
-| PostgreSQL schema/migrations | Not verified |
-| Authentication and RBAC | Not verified |
-| Marketplace and payments | Not verified |
-| Learning engine | Not verified |
-| Android release | Not verified |
-| Web release and SEO | Not verified |
-| Security assessment | Not verified |
-| Production deployment | Not verified |
+| Requirements and architecture | Documented in `docs/`; stakeholder decisions still open |
+| Flutter client | Shell, catalogue UI and identity status implemented; **23 tests pass**; web release build succeeds. Login handoff not wired |
+| Dart backend | Serverpod 4.2.0 modular monolith; health endpoints and runtime wiring verified; **45 tests pass** |
+| PostgreSQL schema/migrations | Identity, RBAC, audit and catalogue migrations applied to the development DB |
+| Authentication and RBAC | Strict token verification and server-side roles implemented; **XyberIdentity client not registered**, so login is blocked and protected endpoints fail closed |
+| Educational catalogue | Metadata, versioning, lifecycle, search/filter/pagination implemented and tested; **private file upload/quarantine/download not implemented** |
+| Marketplace and payments | Not implemented; external providers deferred by the self-hosted constraint |
+| Learning engine | Not implemented |
+| Android release | Not built or signed |
+| Web release and SEO | Web build verified; hosting, SEO strategy and public-page indexing not addressed |
+| Security assessment | Threat model drafted; no independent assessment; rate limiting and secret rotation outstanding |
+| Production deployment | Not performed; production PostgreSQL and Tailscale Serve not configured |
+
+See [docs/REPOSITORY_AUDIT.md](docs/REPOSITORY_AUDIT.md) for the evidence and
+[docs/testing/TEST_STRATEGY.md](docs/testing/TEST_STRATEGY.md) for the test
+inventory.
 
 ## Documentation map
 
+- `docs/REPOSITORY_AUDIT.md` — Stage 0 audit, verified toolchain, risks and gaps.
+- `docs/product/PRD.md` — product requirements and staged scope.
+- `docs/architecture/ARCHITECTURE.md` — runtime topology, module boundaries and request lifecycle.
+- `docs/architecture/DATABASE.md` — schema, indexes and migration conventions.
+- `docs/architecture/API.md` — implemented endpoints, contracts and error codes.
+- `docs/security/THREAT_MODEL.md` — assets, threats, controls and residual risk.
+- `docs/security/PRIVACY.md` — data inventory, minimisation and open questions.
+- `docs/operations/ENVIRONMENT.md` — actual environment variables and configuration.
+- `docs/operations/DEPLOYMENT.md` — verified development run and production steps.
+- `docs/operations/XYBER_IDENTITY_SETUP.md` — verified provider contract and registration gaps.
+- `docs/operations/BACKUP_RESTORE.md` — backup/restore procedure (no drill yet).
+- `docs/operations/INCIDENT_RESPONSE.md` — incident runbook.
+- `docs/operations/ADS_SETUP.md` — advertising deferral and future checklist.
+- `docs/testing/TEST_STRATEGY.md` — test layers, inventory and commands.
+- `docs/decisions/` — architecture decision records.
 - `LICENSE.md` — proposed proprietary licence template; complete the legal owner details before distribution.
 - `OPENCODE_PROMPT.md` — staged engineering instructions for OpenCode.
-- `docs/` — architecture decisions, data model, API, security, testing and operational runbooks (create and maintain these as implementation proceeds).
 
 ## Contribution and change control
 

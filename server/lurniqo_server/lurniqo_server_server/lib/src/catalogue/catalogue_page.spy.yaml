@@ -1,0 +1,8 @@
+### A page of catalogue items plus the counters needed for pagination.
+class: CataloguePage
+fields:
+  items: List<CatalogueItem>
+  total: int
+  limit: int
+  offset: int
+  hasMore: bool

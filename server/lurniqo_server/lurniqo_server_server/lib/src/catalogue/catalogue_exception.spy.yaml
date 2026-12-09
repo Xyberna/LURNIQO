@@ -1,0 +1,11 @@
+### A validation or state-transition failure at the catalogue boundary.
+###
+### Client serialisable so the Flutter app can show a specific field message
+### without parsing server logs.
+exception: CatalogueException
+fields:
+  ### Stable machine-readable code, for example catalogue.invalid_field.
+  code: String
+  message: String
+  ### Field name when the failure belongs to a single input field.
+  field: String?

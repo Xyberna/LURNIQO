@@ -1,0 +1,12 @@
+### Versioned taxonomy values available to catalogue filters and authoring.
+class: CatalogueTaxonomy
+fields:
+  boards: List<String>
+  qualifications: List<String>
+  classLevels: List<int>
+  streams: List<String>
+  subjects: List<String>
+  resourceTypes: List<String>
+  languages: List<String>
+  statuses: List<String>
+  sortOptions: List<String>

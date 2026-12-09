@@ -1,0 +1,22 @@
+### Editable catalogue metadata supplied by an author.
+###
+### The server validates every field against the versioned catalogue rules and
+### ignores client-supplied status, ownership or version values.
+class: CatalogueItemInput
+fields:
+  title: String
+  summary: String
+  description: String
+  board: String
+  qualification: String
+  classLevel: int
+  stream: String?
+  subject: String
+  academicYear: String?
+  syllabusVersion: String?
+  chapter: String?
+  topic: String?
+  resourceType: String
+  language: String
+  pricePaise: int
+  currency: String
